@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STAAR Science 5 — Practice Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #0ea5e9;
+    --sky-dark: #0369a1;
+    --green: #22c55e;
+    --green-dark: #15803d;
+    --amber: #f59e0b;
+    --orange: #f97316;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --bg: #f0f9ff;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e0f2fe;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #0ea5e9 100%);
+    padding: 28px 24px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(255,255,255,.08) 0%, transparent 60%);
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,.15);
+    color: #bae6fd;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 99px;
+    border: 1px solid rgba(255,255,255,.2);
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-size: clamp(22px, 5vw, 36px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.15;
+    position: relative;
+  }
+  header p {
+    color: #bae6fd;
+    font-size: 14px;
+    margin-top: 6px;
+    font-weight: 600;
+    position: relative;
+  }
+  .star-row {
+    display: flex; gap: 6px; justify-content: center; margin-top: 12px;
+  }
+  .star-chip {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    color: #e0f2fe;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 2px solid var(--border);
+    padding: 22px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(14,165,233,.07);
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--sky-dark);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 7px;
+  }
+
+  /* ── TEKS SELECTOR ── */
+  .teks-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media(max-width:480px){ .teks-grid { grid-template-columns: 1fr; } }
+
+  .teks-btn {
+    background: #f0f9ff;
+    border: 2px solid #bae6fd;
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: all .18s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .teks-btn:hover { border-color: var(--sky); background: #e0f2fe; }
+  .teks-btn.selected {
+    border-color: var(--sky-dark);
+    background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+    box-shadow: 0 2px 8px rgba(14,165,233,.2);
+  }
+  .teks-code {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sky-dark);
+    margin-bottom: 3px;
+  }
+  .teks-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .teks-tag {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 99px;
+    letter-spacing: .04em;
+  }
+  .tag-readiness { background: #dcfce7; color: #15803d; }
+  .tag-supporting { background: #fef9c3; color: #854d0e; }
+
+  /* ── CONTROLS ROW ── */
+  .controls-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media(max-width:480px){ .controls-row { grid-template-columns: 1fr; } }
+
+  .control-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--sky-dark);
+    margin-bottom: 8px;
+  }
+  .seg-group {
+    display: flex;
+    background: #f0f9ff;
+    border: 2px solid #bae6fd;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .seg-btn {
+    flex: 1;
+    padding: 9px 6px;
+    border: none;
+    background: transparent;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .18s;
+    position: relative;
+  }
+  .seg-btn:not(:last-child)::after {
+    content: '';
+    position: absolute; right: 0; top: 20%; height: 60%;
+    width: 1px; background: #bae6fd;
+  }
+  .seg-btn.active {
+    background: var(--sky-dark);
+    color: #fff;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .mode-btn {
+    background: #f0f9ff;
+    border: 2px solid #bae6fd;
+    border-radius: 10px;
+    padding: 9px 4px;
+    cursor: pointer;
+    text-align: center;
+    transition: all .18s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .mode-btn:hover { border-color: var(--sky); }
+  .mode-btn.active {
+    border-color: var(--sky-dark);
+    background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+  }
+  .mode-icon { font-size: 18px; display: block; }
+  .mode-label { font-size: 10px; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+  /* ── GENERATE BUTTON ── */
+  .gen-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #0369a1, #0ea5e9);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all .2s;
+    box-shadow: 0 4px 16px rgba(14,165,233,.35);
+    letter-spacing: .01em;
+    margin-bottom: 20px;
+  }
+  .gen-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(14,165,233,.45);
+  }
+  .gen-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+  /* ── OUTPUT ── */
+  #output {
+    display: none;
+  }
+
+  .q-block {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(14,165,233,.06);
+    animation: fadeUp .35s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(12px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .q-block:nth-child(2) { animation-delay:.05s }
+  .q-block:nth-child(3) { animation-delay:.1s }
+  .q-block:nth-child(4) { animation-delay:.15s }
+  .q-block:nth-child(5) { animation-delay:.2s }
+
+  .q-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .q-num {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, #0369a1, #0ea5e9);
+    color: #fff;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .q-teks-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--sky-dark);
+    background: #e0f2fe;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .q-text {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .q-choices {
+    display: flex; flex-direction: column; gap: 8px;
+    margin-bottom: 0;
+  }
+  .choice {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    text-align: left;
+    font-family: 'Nunito', sans-serif;
+    width: 100%;
+  }
+  .choice:hover { border-color: var(--sky); background: #f0f9ff; }
+  .choice.correct { border-color: var(--green); background: #f0fdf4; color: var(--green-dark); }
+  .choice.wrong { border-color: var(--red); background: #fef2f2; color: #991b1b; }
+  .choice-letter {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 18px;
+    margin-top: 1px;
+  }
+  .choice.correct .choice-letter { color: var(--green-dark); }
+  .choice.wrong .choice-letter { color: #991b1b; }
+
+  .explanation {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    border: 2px solid #86efac;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #14532d;
+    line-height: 1.55;
+    animation: fadeUp .25s ease;
+  }
+  .explanation.wrong-exp {
+    background: linear-gradient(135deg, #fff7ed, #ffedd5);
+    border-color: #fdba74;
+    color: #7c2d12;
+  }
+  .explanation-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 4px;
+    opacity: .7;
+  }
+
+  /* open-ended */
+  .open-textarea {
+    width: 100%;
+    min-height: 80px;
+    border: 2px solid #bae6fd;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    resize: vertical;
+    background: #f8fafc;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .open-textarea:focus { outline: none; border-color: var(--sky); }
+
+  .check-btn {
+    padding: 8px 18px;
+    background: var(--sky-dark);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .check-btn:hover { background: #075985; }
+  .check-btn:disabled { opacity:.5; cursor:not-allowed; }
+
+  /* ── LOADER ── */
+  .loader {
+    text-align: center;
+    padding: 40px 20px;
+    display: none;
+  }
+  .loader-ring {
+    width: 48px; height: 48px;
+    border: 4px solid #bae6fd;
+    border-top-color: var(--sky-dark);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin: 0 auto 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader p {
+    color: var(--sky-dark);
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  /* ── SCORE BAR ── */
+  .score-bar {
+    display: none;
+    background: linear-gradient(135deg, #0c4a6e, #0369a1);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    color: #fff;
+    text-align: center;
+    animation: fadeUp .3s ease;
+  }
+  .score-bar .score-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .score-bar p { font-size: 14px; font-weight: 600; opacity: .85; }
+
+  /* ── PRINT BTN ── */
+  .print-row {
+    display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;
+  }
+  .print-btn {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid var(--sky-dark);
+    background: transparent;
+    color: var(--sky-dark);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .18s;
+    min-width: 120px;
+  }
+  .print-btn:hover { background: var(--sky-dark); color: #fff; }
+
+  /* ── DOMAIN FILTER ── */
+  .domain-tabs {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .domain-tab {
+    padding: 6px 14px;
+    border: 2px solid #bae6fd;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+    background: #f0f9ff;
+    transition: all .15s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .domain-tab.active {
+    background: var(--sky-dark);
+    border-color: var(--sky-dark);
+    color: #fff;
+  }
+
+  /* how-to */
+  .how-to {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border: 2px solid #bae6fd;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .how-to h3 { font-size: 14px; font-weight: 900; color: var(--sky-dark); margin-bottom: 10px; }
+  .how-to-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media(max-width:480px){ .how-to-grid { grid-template-columns: 1fr; } }
+  .how-item {
+    display: flex; gap: 8px; align-items: flex-start;
+    font-size: 13px; font-weight: 600; color: #0c4a6e; line-height: 1.4;
+  }
+  .how-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  @media print {
+    header .star-row, .gen-btn, .print-row, .controls-row,
+    .card:not(.output-card), .how-to, #teks-card, #controls-card { display:none!important; }
+    .choice { cursor: default; }
+    .q-block { break-inside: avoid; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">🔬 Texas STAAR Prep</div>
+  <h1>5th Grade Science<br>Practice Generator</h1>
+  <p>Aligned to 2026 STAAR Assessed TEKS · TEA Approved Curriculum</p>
+  <div class="star-row">
+    <span class="star-chip">⚗️ Matter & Energy</span>
+    <span class="star-chip">⚡ Force & Motion</span>
+    <span class="star-chip">🌎 Earth & Space</span>
+    <span class="star-chip">🌿 Organisms</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="how-to">
+    <h3>📋 How to Use This Tool</h3>
+    <div class="how-to-grid">
+      <div class="how-item"><span class="how-icon">1️⃣</span><span>Pick a TEKS standard (or mix multiple)</span></div>
+      <div class="how-item"><span class="how-icon">2️⃣</span><span>Choose rigor level: Below / On Level / Advanced</span></div>
+      <div class="how-item"><span class="how-icon">3️⃣</span><span>Select a mode: Quiz, Tutor, Open-Ended, or Mixed</span></div>
+      <div class="how-item"><span class="how-icon">4️⃣</span><span>Generate, answer, then print or reset!</span></div>
+    </div>
+  </div>
+
+  <!-- TEKS SELECTOR -->
+  <div class="card" id="teks-card">
+    <div class="card-title">📌 Select TEKS Standard(s)</div>
+
+    <div class="domain-tabs">
+      <button class="domain-tab active" onclick="filterDomain('all')">All</button>
+      <button class="domain-tab" onclick="filterDomain('matter')">Matter & Energy</button>
+      <button class="domain-tab" onclick="filterDomain('force')">Force & Motion</button>
+      <button class="domain-tab" onclick="filterDomain('earth')">Earth & Space</button>
+      <button class="domain-tab" onclick="filterDomain('life')">Organisms</button>
+    </div>
+
+    <div class="teks-grid" id="teks-grid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="card" id="controls-card">
+    <div class="controls-row">
+      <div class="control-group">
+        <label>🎯 Rigor Level</label>
+        <div class="seg-group">
+          <button class="seg-btn" onclick="setLevel('below',this)">Below</button>
+          <button class="seg-btn active" onclick="setLevel('on',this)">On Level</button>
+          <button class="seg-btn" onclick="setLevel('advanced',this)">Advanced</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <label>❓ # of Questions</label>
+        <div class="seg-group">
+          <button class="seg-btn" onclick="setCount(3,this)">3</button>
+          <button class="seg-btn active" onclick="setCount(5,this)">5</button>
+          <button class="seg-btn" onclick="setCount(8,this)">8</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="control-group" style="margin-bottom:0">
+      <label>📝 Mode</label>
+      <div class="mode-grid">
+        <button class="mode-btn active" onclick="setMode('quiz',this)">
+          <span class="mode-icon">🧪</span>
+          <span class="mode-label">Quiz</span>
+        </button>
+        <button class="mode-btn" onclick="setMode('tutor',this)">
+          <span class="mode-icon">👨‍🏫</span>
+          <span class="mode-label">Tutor</span>
+        </button>
+        <button class="mode-btn" onclick="setMode('open',this)">
+          <span class="mode-icon">✍️</span>
+          <span class="mode-label">Open-Ended</span>
+        </button>
+        <button class="mode-btn" onclick="setMode('mixed',this)">
+          <span class="mode-icon">🔀</span>
+          <span class="mode-label">Mixed</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <button class="gen-btn" id="gen-btn" onclick="generate()">
+    ⚡ Generate Practice Set
+  </button>
+
+  <!-- LOADER -->
+  <div class="loader" id="loader">
+    <div class="loader-ring"></div>
+    <p>Building your STAAR-aligned questions…</p>
+  </div>
+
+  <!-- OUTPUT -->
+  <div id="output">
+    <div class="score-bar" id="score-bar">
+      <div class="score-num" id="score-num">—</div>
+      <p id="score-msg"></p>
+    </div>
+    <div id="questions-container"></div>
+    <div class="print-row">
+      <button class="print-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+      <button class="print-btn" onclick="resetAll()">🔄 Generate New Set</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// Parse delimited question format
+function parseDelimited(raw) {
+  const blocks = raw.split('---QUESTION---').map(s => s.trim()).filter(Boolean);
+  return blocks.map(block => {
+    const lines = block.split('\n').map(s => s.trim()).filter(Boolean);
+    const get = (key) => {
+      const line = lines.find(l => l.startsWith(key + ':'));
+      return line ? line.slice(key.length + 1).trim() : '';
+    };
+    const type    = get('TYPE') || 'mc';
+    const teks    = get('TEKS');
+    const question= get('Q');
+    if (!question) return null;
+    if (type === 'open') {
+      return { type: 'open', teks, question, answer: get('ANSWER') };
+    }
+    return {
+      type: 'mc',
+      teks,
+      question,
+      choices: [
+        'A) ' + get('A'),
+        'B) ' + get('B'),
+        'C) ' + get('C'),
+        'D) ' + get('D'),
+      ],
+      answer:      get('CORRECT'),
+      explanation: get('EXPLAIN')
+    };
+  }).filter(Boolean);
+}
+
+// ── TEKS DATA ──
+const TEKS = [
+  // Matter & Energy
+  { id:'5.6A', code:'5.6(A)', label:'Physical Properties of Matter', domain:'matter', type:'readiness',
+    desc:'Compare/contrast matter using mass, magnetism, density, state, volume, solubility, thermal/electrical conductivity' },
+  { id:'5.6B', code:'5.6(B)', label:'Mixtures & Physical Properties', domain:'matter', type:'supporting',
+    desc:'Demonstrate that mixtures maintain physical properties of substances (iron filings & sand, sand & water)' },
+  { id:'5.6C', code:'5.6(C)', label:'Solutions & Conservation of Matter', domain:'matter', type:'supporting',
+    desc:'Compare properties before/after combining into a solution; demonstrate matter is conserved' },
+  { id:'3.6C', code:'3.6(C)', label:'Changes in State of Matter', domain:'matter', type:'supporting',
+    desc:'Predict, observe, record changes in state of matter caused by heating or cooling' },
+  // Force & Motion
+  { id:'5.7A', code:'5.7(A)', label:'Equal & Unequal Forces', domain:'force', type:'supporting',
+    desc:'Investigate how equal and unequal forces acting on an object cause patterns of motion and energy transfer' },
+  { id:'5.7B', code:'5.7(B)', label:'Experimental Design – Force', domain:'force', type:'supporting',
+    desc:'Design a simple investigation testing effect of force on an object (car on ramp, balloon rocket)' },
+  { id:'5.8B', code:'5.8(B)', label:'Electrical Energy & Circuits', domain:'force', type:'readiness',
+    desc:'Demonstrate electrical energy in circuits transformed into motion, light, sound, or thermal energy; requirements for a functioning circuit' },
+  { id:'5.8C', code:'5.8(C)', label:'Light: Straight, Reflect, Refract, Absorb', domain:'force', type:'readiness',
+    desc:'Demonstrate and explain how light travels straight and can be reflected, refracted, or absorbed' },
+  { id:'4.8A', code:'4.8(A)', label:'Energy Transfer', domain:'force', type:'supporting',
+    desc:'Investigate and identify energy transfer by objects in motion, waves in water, and sound' },
+  { id:'3.7A', code:'3.7(A)', label:'Forces: Contact & Distance', domain:'force', type:'supporting',
+    desc:'Demonstrate forces on objects in contact or at distance: magnetism, gravity, pushes and pulls' },
+  { id:'3.7B', code:'3.7(B)', label:'Position & Motion Changes', domain:'force', type:'supporting',
+    desc:'Plan/conduct investigation showing position and motion changed by pushing and pulling' },
+  // Earth & Space
+  { id:'5.9A', code:'5.9(A)', label:'Earth\'s Rotation & Day/Night Cycle', domain:'earth', type:'readiness',
+    desc:'Demonstrate Earth rotates ~every 24 hours; explain day/night cycle, Sun\'s apparent movement, shadow changes' },
+  { id:'5.10A', code:'5.10(A)', label:'Water Cycle & Weather', domain:'earth', type:'supporting',
+    desc:'Explain how the Sun and ocean interact in the water cycle and affect weather' },
+  { id:'5.10B', code:'5.10(B)', label:'Sedimentary Rocks & Fossil Fuels', domain:'earth', type:'readiness',
+    desc:'Model and describe processes that led to formation of sedimentary rocks and fossil fuels' },
+  { id:'5.10C', code:'5.10(C)', label:'Landform Formation', domain:'earth', type:'readiness',
+    desc:'Model and identify how wind, water, or ice change Earth\'s surface; form deltas, canyons, sand dunes' },
+  { id:'4.9A', code:'4.9(A)', label:'Seasons & Daylight Patterns', domain:'earth', type:'supporting',
+    desc:'Collect/analyze data to identify sequences and predict patterns of seasonal change in temperature and daylight' },
+  { id:'4.9B', code:'4.9(B)', label:'Moon Phases', domain:'earth', type:'supporting',
+    desc:'Collect/analyze data to identify and predict patterns of the Moon\'s observable appearance from Earth' },
+  { id:'4.10A', code:'4.10(A)', label:'The Water Cycle', domain:'earth', type:'supporting',
+    desc:'Describe/illustrate continuous movement of water through the water cycle; role of Sun as energy source' },
+  { id:'4.10B', code:'4.10(B)', label:'Weathering, Erosion & Deposition', domain:'earth', type:'supporting',
+    desc:'Model and describe slow changes to Earth\'s surface by weathering, erosion, and deposition from water, wind, and ice' },
+  { id:'4.10C', code:'4.10(C)', label:'Weather vs. Climate', domain:'earth', type:'supporting',
+    desc:'Differentiate between weather and climate' },
+  { id:'4.11A', code:'4.11(A)', label:'Renewable & Nonrenewable Resources', domain:'earth', type:'supporting',
+    desc:'Identify advantages/disadvantages of using renewable and nonrenewable natural resources' },
+  { id:'3.9B', code:'3.9(B)', label:'Order of the Planets', domain:'earth', type:'supporting',
+    desc:'Identify the order of the planets in Earth\'s solar system in relation to the Sun' },
+  { id:'3.10C', code:'3.10(C)', label:'Rapid Earth Changes', domain:'earth', type:'supporting',
+    desc:'Model and describe rapid changes to Earth\'s surface: volcanic eruptions, earthquakes, and landslides' },
+  // Organisms
+  { id:'5.12A', code:'5.12(A)', label:'Biotic & Abiotic Factors', domain:'life', type:'readiness',
+    desc:'Observe and describe how organisms survive by interacting with biotic and abiotic factors in a healthy ecosystem' },
+  { id:'5.13A', code:'5.13(A)', label:'Structures & Functions for Survival', domain:'life', type:'readiness',
+    desc:'Analyze structures and functions of different species to identify how organisms survive in the same environment' },
+  { id:'4.12B', code:'4.12(B)', label:'Food Webs & Energy Flow', domain:'life', type:'supporting',
+    desc:'Describe cycling of matter and flow of energy through food webs; roles of Sun, producers, consumers, decomposers' },
+  { id:'3.12B', code:'3.12(B)', label:'Food Chains & Ecosystem Changes', domain:'life', type:'supporting',
+    desc:'Identify/describe flow of energy in a food chain; predict how changes in food chain affect the ecosystem' },
+  { id:'3.12D', code:'3.12(D)', label:'Fossils as Evidence', domain:'life', type:'supporting',
+    desc:'Identify fossils as evidence of past living organisms and environments, including common Texas fossils' },
+];
+
+let selectedTeks = ['5.6A'];
+let level = 'on';
+let qCount = 5;
+let mode = 'quiz';
+let answered = 0;
+let correct = 0;
+let totalQ = 0;
+
+// ── BUILD TEKS GRID ──
+function buildTeksGrid(filter='all') {
+  const grid = document.getElementById('teks-grid');
+  grid.innerHTML = '';
+  TEKS.filter(t => filter==='all' || t.domain===filter).forEach(t => {
+    const sel = selectedTeks.includes(t.id);
+    const btn = document.createElement('button');
+    btn.className = 'teks-btn' + (sel?' selected':'');
+    btn.dataset.id = t.id;
+    btn.innerHTML = `
+      <div class="teks-code">${t.code}</div>
+      <div class="teks-label">${t.label}</div>
+      <span class="teks-tag ${t.type==='readiness'?'tag-readiness':'tag-supporting'}">${t.type==='readiness'?'★ Readiness':'Supporting'}</span>
+    `;
+    btn.addEventListener('click', () => toggleTeks(t.id, btn));
+    grid.appendChild(btn);
+  });
+}
+
+function toggleTeks(id, btn) {
+  if (selectedTeks.includes(id)) {
+    if (selectedTeks.length === 1) return; // keep at least one
+    selectedTeks = selectedTeks.filter(x => x !== id);
+    btn.classList.remove('selected');
+  } else {
+    selectedTeks.push(id);
+    btn.classList.add('selected');
+  }
+}
+
+function filterDomain(domain) {
+  document.querySelectorAll('.domain-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  buildTeksGrid(domain);
+}
+
+function setLevel(val, btn) {
+  level = val;
+  btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function setCount(val, btn) {
+  qCount = val;
+  btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function setMode(val, btn) {
+  mode = val;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── PROMPT BUILDER ──
+function buildPrompt() {
+  const picks = TEKS.filter(t => selectedTeks.includes(t.id));
+  const teksStr = picks.map(t => `${t.code}: ${t.desc}`).join('\n');
+
+  const levelMap = {
+    below:    'Below Level (intervention/Tier 2 - simplified vocabulary, scaffolded, direct recall)',
+    on:       'On Level (grade-level STAAR rigor - aligned to actual test expectations)',
+    advanced: 'Advanced (higher-order thinking, multi-step reasoning, deeper analysis)'
+  };
+
+  const isOpen  = (mode === 'open');
+  const isMixed = (mode === 'mixed');
+  const isMC    = !isOpen;
+
+  let format = '';
+  if (isOpen) {
+    format = `For each question use EXACTLY this format (no JSON, no markdown):
+---QUESTION---
+TEKS: [teks code]
+TYPE: open
+Q: [question text]
+ANSWER: [model answer 2-4 sentences]`;
+  } else if (isMixed) {
+    format = `For each question use EXACTLY this format (no JSON, no markdown):
+---QUESTION---
+TEKS: [teks code]
+TYPE: mc   OR   TYPE: open
+Q: [question text]
+A: [choice A text]
+B: [choice B text]
+C: [choice C text]
+D: [choice D text]
+CORRECT: [A or B or C or D]   (omit for open type)
+EXPLAIN: [1-2 sentence explanation]   (omit for open type)
+ANSWER: [model answer]   (for open type only)
+
+Include at least 1 open-ended question.`;
+  } else {
+    const explainLine = (mode === 'tutor')
+      ? 'EXPLAIN: [2-3 sentence tutor explanation including why wrong answers are wrong]'
+      : 'EXPLAIN: [1-2 sentence explanation of why the correct answer is right]';
+    format = `For each question use EXACTLY this format (no JSON, no markdown):
+---QUESTION---
+TEKS: [teks code]
+TYPE: mc
+Q: [question text]
+A: [choice A text]
+B: [choice B text]
+C: [choice C text]
+D: [choice D text]
+CORRECT: [A or B or C or D]
+${explainLine}`;
+  }
+
+  return `You are an expert Texas STAAR 5th Grade Science teacher.
+
+TEKS to target (use all or most):
+${teksStr}
+
+Rigor Level: ${levelMap[level]}
+
+Generate exactly ${qCount} questions for 5th grade Texas students.
+Make questions realistic and similar to actual STAAR test style.
+Use science vocabulary appropriate for 5th graders.
+
+${format}
+
+Start the first question immediately with ---QUESTION--- and nothing else before it.
+Do not number the questions. Do not add any text after the last question.`;
+}
+
+// ── GENERATE ──
+async function generate() {
+  if (selectedTeks.length === 0) return alert('Please select at least one TEKS standard.');
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  document.getElementById('loader').style.display = 'block';
+  document.getElementById('output').style.display = 'none';
+  document.getElementById('score-bar').style.display = 'none';
+  answered = 0; correct = 0; totalQ = 0;
+
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: buildPrompt() })
+    });
+
+    const data = await res.json();
+    if (data.error) throw new Error('API error: ' + (data.error.message || JSON.stringify(data.error)));
+    const raw = data.content.map(i => i.text || '').join('');
+    const questions = parseDelimited(raw);
+    if (!questions.length) throw new Error('No questions parsed');
+
+    renderQuestions(questions);
+    document.getElementById('output').style.display = 'block';
+
+  } catch(err) {
+    console.error('Generate error:', err);
+    document.getElementById('questions-container').innerHTML =
+      `<div class="card" style="color:#991b1b;text-align:center;padding:24px;">
+        <p style="font-size:16px;font-weight:800;">⚠️ Something went wrong</p>
+        <p style="font-size:13px;margin-top:8px;color:#64748b;">${err.message}</p>
+        <p style="font-size:12px;margin-top:8px;color:#64748b;">Check that your ANTHROPIC_API_KEY environment variable is set in your hosting dashboard, then redeploy.</p>
+       </div>`;
+    document.getElementById('output').style.display = 'block';
+  }
+
+  document.getElementById('loader').style.display = 'none';
+  btn.disabled = false;
+}
+
+// ── RENDER ──
+function renderQuestions(questions) {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  totalQ = questions.length;
+
+  questions.forEach((q, i) => {
+    const isOpen = q.type === 'open' || (!q.choices && !q.type);
+    const isMC   = !isOpen;
+
+    const block = document.createElement('div');
+    block.className = 'q-block';
+    block.style.animationDelay = `${i * 0.06}s`;
+
+    let choicesHTML = '';
+    if (isMC && q.choices) {
+      const letters = ['A','B','C','D'];
+      choicesHTML = `<div class="q-choices">` +
+        q.choices.map((c, ci) => {
+          const letter = letters[ci];
+          const text = c.replace(/^[A-D]\)\s*/,'');
+          return `<button class="choice" onclick="answerMC(this,'${letter}','${q.answer}','exp-${i}','qblock-${i}')" data-letter="${letter}">
+            <span class="choice-letter">${letter}</span>${text}
+          </button>`;
+        }).join('') +
+        `</div>`;
+    }
+
+    let openHTML = '';
+    if (isOpen) {
+      openHTML = `
+        <textarea class="open-textarea" id="oa-${i}" placeholder="Write your answer here…"></textarea>
+        <button class="check-btn" onclick="revealOpen(${i})">Check Answer</button>
+      `;
+    }
+
+    const expClass = isMC ? '' : '';
+    const modelLabel = isOpen ? 'Model Answer' : 'Explanation';
+
+    block.id = `qblock-${i}`;
+    block.innerHTML = `
+      <div class="q-header">
+        <div class="q-num">${i+1}</div>
+        <span class="q-teks-tag">${q.teks || ''}</span>
+      </div>
+      <div class="q-text">${q.question}</div>
+      ${choicesHTML}
+      ${openHTML}
+      <div class="explanation" id="exp-${i}">
+        <div class="explanation-label">${modelLabel}</div>
+        ${q.explanation || q.answer || ''}
+      </div>
+    `;
+
+    container.appendChild(block);
+  });
+}
+
+function answerMC(btn, chosen, correct, expId, blockId) {
+  // disable all choices in this block
+  const block = document.getElementById(blockId);
+  block.querySelectorAll('.choice').forEach(c => {
+    c.disabled = true;
+    if (c.dataset.letter === correct) c.classList.add('correct');
+    if (c.dataset.letter === chosen && chosen !== correct) c.classList.add('wrong');
+  });
+
+  const exp = document.getElementById(expId);
+  exp.style.display = 'block';
+  if (chosen !== correct) exp.classList.add('wrong-exp');
+
+  answered++;
+  if (chosen === correct) correct_count();
+  checkAllAnswered();
+}
+
+let correct_tally = 0;
+function correct_count() { correct_tally++; }
+
+function revealOpen(i) {
+  document.getElementById(`exp-${i}`).style.display = 'block';
+  document.getElementById(`oa-${i}`).disabled = true;
+  const checkBtn = document.querySelector(`#qblock-${i} .check-btn`);
+  if (checkBtn) checkBtn.disabled = true;
+  answered++;
+  correct_tally++;
+  checkAllAnswered();
+}
+
+function checkAllAnswered() {
+  if (answered >= totalQ) {
+    const bar = document.getElementById('score-bar');
+    bar.style.display = 'block';
+    const pct = Math.round((correct_tally / totalQ) * 100);
+    document.getElementById('score-num').textContent = `${correct_tally} / ${totalQ}`;
+    const msgs = pct === 100
+      ? '🎉 Perfect score! You\'re STAAR ready!'
+      : pct >= 80
+      ? '⭐ Great work! Keep it up!'
+      : pct >= 60
+      ? '💪 Good effort — review the explanations!'
+      : '📖 Keep practicing — you\'ve got this!';
+    document.getElementById('score-msg').textContent = msgs;
+    bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function resetAll() {
+  document.getElementById('output').style.display = 'none';
+  document.getElementById('score-bar').style.display = 'none';
+  correct_tally = 0; answered = 0; totalQ = 0;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── INIT ──
+buildTeksGrid();
+</script>
+</body>
+</html>
